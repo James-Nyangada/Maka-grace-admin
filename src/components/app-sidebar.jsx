@@ -93,7 +93,7 @@ const data = {
     },
     {
       title: "Reservation Vouchers",
-      url: "/super-admin/reservation-voucher",
+      url: "/admin/reservation-voucher",
       icon: IconReport,
     },
     {
