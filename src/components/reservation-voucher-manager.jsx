@@ -152,12 +152,18 @@ export function ReservationVoucherManager({ Layout = React.Fragment }) {
   };
 
   const buildVoucherHtml = (v) => {
-    const BLUE = "#0a5cf0";
-    const GREEN = "#0b6b34";
-    const th = `padding:7px 6px;background:${BLUE};color:#fff;text-align:left;font-size:15px;font-weight:bold;font-family:Arial,Helvetica,sans-serif;`;
-    const td = `padding:7px 6px;font-size:15px;border-bottom:1px solid #e3e3e3;font-family:Arial,Helvetica,sans-serif;`;
-    const bg = (i) => (i % 2 === 0 ? "#f1f1f1" : "#fff");
-    const serif = "font-family:'Times New Roman',Times,serif;";
+    const GREEN = "#1A4731";
+    const GREEN_DARK = "#123323";
+    const GOLD = "#E8C547";
+    const CREAM = "#F5F0E8";
+    const INK = "#2D2D2D";
+    const MUTED = "#6b6b6b";
+    const font = "font-family:'Quicksand',ui-sans-serif,system-ui,sans-serif;";
+
+    const th = `padding:10px 12px;background:${GREEN};color:#fff;text-align:left;font-size:12px;font-weight:700;letter-spacing:1px;`;
+    const td = `padding:11px 12px;font-size:14px;border-bottom:1px solid #e8e2d6;color:${INK};`;
+    const bg = (i) => (i % 2 === 0 ? CREAM : "#fff");
+
     const infoRows = [
       ["Booking Names", orNone(v.bookingNames)],
       ["Residency", orNone(v.residency)],
@@ -166,78 +172,82 @@ export function ReservationVoucherManager({ Layout = React.Fragment }) {
       ["Number of Children below 12", orNone(v.numberOfChildren)],
       ["Details of children below 12", orNone(v.childrenDetails)],
       ["Who to charge", orNone(v.whoToCharge)],
-      ["Voucher Dated", esc(format(new Date(v.voucherDate), "EEE, dd MMM-yyyy"))],
-      ["Created by , Name", orNone(v.createdByName)],
-      ["Created by , Email", orNone(v.createdByEmail)],
+      ["Voucher Dated", esc(format(new Date(v.voucherDate), "EEE, dd MMM yyyy"))],
+      ["Created by (Name)", orNone(v.createdByName)],
+      ["Created by (Email)", orNone(v.createdByEmail)],
     ]
       .map(
         ([k, val], i) => `<tr style="background:${bg(i)};">
-          <td style="${td}font-weight:bold;width:50%;">${k} :</td><td style="${td}">${val}</td></tr>`
+          <td style="${td}font-weight:700;width:42%;color:${GREEN};">${k}</td><td style="${td}">${val}</td></tr>`
       )
       .join("");
 
-    const section = (title, body, extra = "") => `
-      <div style="position:relative;border:1.5px solid ${BLUE};border-radius:26px;padding:30px 16px 14px;margin-top:20px;${extra}">
-        <div style="position:absolute;top:-16px;left:14px;background:${BLUE};color:#fff;padding:4px 12px;border-radius:7px;${serif}font-weight:bold;font-size:20px;">${title}</div>
-        ${body}
+    const heading = (title) => `
+      <div data-block style="margin:30px 0 12px;display:flex;align-items:center;gap:10px;">
+        <div style="width:6px;height:22px;background:${GOLD};border-radius:3px;"></div>
+        <div style="font-size:17px;font-weight:700;letter-spacing:1.5px;color:${GREEN};">${title}</div>
       </div>`;
 
-    const destinations = `<table style="width:100%;border-collapse:collapse;">
-      <tr><th style="${th}width:24%;">HOTELS</th><th style="${th}width:28%;">HOTEL NAME</th><th style="${th}">CHECK-IN</th><th style="${th}">CHECK-OUT</th></tr>
+    const destinations = `<table style="width:100%;border-collapse:collapse;border:1px solid #e8e2d6;">
+      <tr><th style="${th}">HOTEL</th><th style="${th}">HOTEL NAME</th><th style="${th}">CHECK-IN</th><th style="${th}">CHECK-OUT</th></tr>
       ${v.destinations
         .map(
           (d, i) => `<tr style="background:${bg(i)};">
-        <td style="${td}">${esc(d.hotel)}</td><td style="${td}">${esc(d.hotelName)}</td>
+        <td style="${td}">${esc(d.hotel)}</td><td style="${td}font-weight:600;">${esc(d.hotelName)}</td>
         <td style="${td}">${esc(fmtDate(d.checkIn))}</td><td style="${td}">${esc(fmtDate(d.checkOut))}</td></tr>`
         )
         .join("")}
     </table>`;
 
-    const accommodations = `<table style="width:100%;border-collapse:collapse;">
-      <tr><th style="${th}width:38%;">HOTEL</th><th style="${th}width:24%;">ROOM TYPE</th><th style="${th}width:16%;">UNITS</th><th style="${th}">NIGHTS</th></tr>
+    const accommodations = `<table style="width:100%;border-collapse:collapse;border:1px solid #e8e2d6;">
+      <tr><th style="${th}">HOTEL</th><th style="${th}">ROOM TYPE</th><th style="${th}">UNITS</th><th style="${th}">NIGHTS</th><th style="${th}">FOOD PLAN</th><th style="${th}">MEALS</th></tr>
       ${v.accommodations
         .map(
-          (a, i) => `<tr style="background:${bg(i * 2)};">
+          (a, i) => `<tr style="background:${bg(i)};">
         <td style="${td}">${esc(a.hotel)}</td><td style="${td}">${esc(a.roomType)}</td>
-        <td style="${td}">${esc(a.units)}</td><td style="${td}">${esc(a.nights)}</td></tr>
-        <tr style="background:#fff;"><td colspan="2" style="${td}font-weight:bold;">Food Plan [${esc(a.foodPlan)}]</td>
-        <td colspan="2" style="${td}font-weight:bold;">Meals? [${esc(a.meals)}]</td></tr>`
+        <td style="${td}">${esc(a.units)}</td><td style="${td}">${esc(a.nights)}</td>
+        <td style="${td}">${a.foodPlan ? esc(a.foodPlan) : "-"}</td><td style="${td}">${a.meals ? esc(a.meals) : "-"}</td></tr>`
         )
         .join("")}
     </table>`;
 
-    const line = (label, val) =>
-      `<div style="${serif}font-size:18px;margin:3px 0;min-height:22px;"><b>${label}</b> : ${esc(val)}</div>`;
+    const note = (label, val) => `
+      <div data-block style="margin-bottom:10px;padding:12px 14px;background:${CREAM};border-left:4px solid ${GOLD};border-radius:4px;">
+        <div style="font-size:11px;font-weight:700;letter-spacing:1px;color:${GREEN};text-transform:uppercase;">${label}</div>
+        <div style="font-size:14px;color:${INK};margin-top:3px;min-height:18px;white-space:pre-wrap;">${val && String(val).trim() ? esc(val) : "-"}</div>
+      </div>`;
 
     return `
-      <div id="v-capture" style="width:794px;min-height:1123px;box-sizing:border-box;padding:28px 38px 20px;background:#fff;color:#111;font-family:Arial,Helvetica,sans-serif;position:relative;">
-        <div style="text-align:right;font-size:10px;font-weight:bold;">Date :${esc(format(new Date(v.voucherDate), "EEE , dd MMM - yyyy"))}</div>
-        <div style="display:flex;align-items:center;gap:22px;border-bottom:2px solid ${GREEN};padding-bottom:14px;margin-top:2px;">
-          <img src="/logo-maka.png" alt="Maka Grace Travel" style="height:130px;width:130px;object-fit:contain;" />
-          <div>
-            <div style="font-size:30px;font-weight:bold;color:${GREEN};line-height:1.15;">MAKA GRACE TOURS AND TRAVEL</div>
-            <div style="font-size:19px;font-style:italic;color:#8b1a2b;margin:2px 0 8px;">Travel with Grace | Discover the Extra Ordinary</div>
-            <div style="font-size:17px;letter-spacing:1px;">NAIROBI, KENYA</div>
-            <div style="font-size:17px;letter-spacing:1px;">MOBILE: <span style="color:${GREEN};font-weight:bold;">+254 705 794 254</span></div>
-            <div style="font-size:17px;letter-spacing:1px;">EMAIL: info@makagracetravel.co.ke</div>
+      <div id="v-capture" style="${font}width:794px;box-sizing:border-box;padding:36px 44px 24px;background:#fff;color:${INK};">
+        <div data-block style="display:flex;align-items:center;gap:24px;padding-bottom:18px;border-bottom:3px solid ${GREEN};">
+          <img src="/logo-maka.png" alt="Maka Grace Travel" style="height:120px;width:120px;object-fit:contain;" />
+          <div style="flex:1;">
+            <div style="font-size:26px;font-weight:700;color:${GREEN};line-height:1.15;">MAKA GRACE TOURS AND TRAVEL</div>
+            <div style="font-family:'Grand Hotel',cursive;font-size:22px;color:#a8861a;margin:2px 0 8px;">Travel with Grace | Discover the Extra Ordinary</div>
+            <div style="font-size:13px;color:${MUTED};line-height:1.6;">Nairobi, Kenya<br/>+254 705 794 254 &nbsp;·&nbsp; info@makagracetravel.co.ke</div>
           </div>
         </div>
-        <div style="text-align:center;${serif}font-size:23px;font-weight:bold;text-decoration:underline;margin:22px 0 20px;">RESERVATIONS DEPARTMENT</div>
-        <div style="display:flex;justify-content:space-between;align-items:center;${serif}font-weight:bold;font-size:18px;">
-          <div>PLEASE <i style="color:#1a9a1a;">[ RESERVE ]</i> VOUCHER NUMBER : <u>#${esc(v.voucherNumber)}</u></div>
-          <div style="border:3px solid #22c522;border-radius:10px;padding:8px 14px;color:#22a822;font-family:Arial,sans-serif;font-size:14px;letter-spacing:3px;">RESERVE</div>
+        <div data-block style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:26px;">
+          <div>
+            <div style="font-size:12px;font-weight:700;letter-spacing:3px;color:${MUTED};">RESERVATIONS DEPARTMENT</div>
+            <div style="font-size:30px;font-weight:700;color:${GREEN_DARK};margin-top:2px;">Reservation Voucher</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="display:inline-block;padding:5px 16px;border:2px solid ${GREEN};border-radius:999px;color:${GREEN};font-size:12px;font-weight:700;letter-spacing:3px;">PLEASE RESERVE</div>
+            <div style="font-size:13px;color:${MUTED};margin-top:8px;">Voucher No.</div>
+            <div style="font-size:20px;font-weight:700;color:${GREEN_DARK};">#${esc(v.voucherNumber)}</div>
+          </div>
         </div>
-        ${section("VOUCHER INFORMATION", `<table style="width:100%;border-collapse:collapse;border-top:7px solid ${BLUE};">${infoRows}</table>`, "margin-top:8px;")}
-        ${section("DESTINATIONS", destinations)}
-        ${section("ACCOMODATIONS", accommodations)}
-        <div style="margin-top:26px;">
-          ${line("Extras", v.extras)}
-          ${line("Transfers", v.transfers)}
-          ${line("Special Instructions", v.specialInstructions)}
-        </div>
-        <div style="position:absolute;left:0;right:0;bottom:18px;text-align:center;font-size:15px;">
-          <b>Maka Grace Travel LTD |</b> <i>Official Document</i> <b>Website: www.makagracetravel.co.ke | Email: info@makagracetravel.co.ke</b>
-          <div style="font-size:9px;font-style:italic;margin-top:6px;"><b>Page: 1 of 1</b></div>
+        ${heading("VOUCHER INFORMATION")}
+        <table style="width:100%;border-collapse:collapse;border:1px solid #e8e2d6;border-top:3px solid ${GREEN};">${infoRows}</table>
+        ${heading("DESTINATIONS")}
+        ${destinations}
+        ${heading("ACCOMMODATIONS")}
+        ${accommodations}
+        <div style="margin-top:30px;">
+          ${note("Extras", v.extras)}
+          ${note("Transfers", v.transfers)}
+          ${note("Special Instructions", v.specialInstructions)}
         </div>
       </div>`;
   };
@@ -256,9 +266,12 @@ export function ReservationVoucherManager({ Layout = React.Fragment }) {
       const doc = iframe.contentWindow.document;
       doc.open();
       doc.write(`<!DOCTYPE html><html><head><base href="${window.location.origin}/" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Grand+Hotel&display=swap" rel="stylesheet" />
         <style>body{margin:0;background:#fff;}</style></head><body>${buildVoucherHtml(v)}</body></html>`);
       doc.close();
 
+      // Wait for the logo and website fonts (falls back gracefully if offline)
       const img = doc.querySelector("img");
       if (img && !img.complete) {
         await new Promise((resolve) => {
@@ -266,23 +279,84 @@ export function ReservationVoucherManager({ Layout = React.Fragment }) {
           img.onerror = resolve;
         });
       }
-      await new Promise((resolve) => setTimeout(resolve, 300));
+      try {
+        await Promise.race([
+          Promise.all([
+            doc.fonts.load("700 16px Quicksand"),
+            doc.fonts.load("400 16px Quicksand"),
+            doc.fonts.load("400 16px 'Grand Hotel'"),
+          ]).then(() => doc.fonts.ready),
+          new Promise((resolve) => setTimeout(resolve, 4000)),
+        ]);
+      } catch {}
+      await new Promise((resolve) => setTimeout(resolve, 200));
 
-      const canvas = await html2canvas(doc.getElementById("v-capture"), {
-        scale: 2,
-        useCORS: true,
-        logging: false,
-      });
+      const root = doc.getElementById("v-capture");
+      const SCALE = 2;
+      const canvas = await html2canvas(root, { scale: SCALE, useCORS: true, logging: false });
 
+      // Page geometry (CSS px, 794px wide = A4 width)
       const pdf = new jsPDF("p", "mm", "a4");
       const pageW = pdf.internal.pageSize.getWidth();
       const pageH = pdf.internal.pageSize.getHeight();
-      const imgH = (canvas.height * pageW) / canvas.width;
-      const imgData = canvas.toDataURL("image/png");
+      const mmPerPx = pageW / 794;
+      const topMargin = 14; // mm reserved above content on every page
+      const bottomMargin = 16; // mm reserved for footer
+      const usableH = (pageH - topMargin - bottomMargin) / mmPerPx; // px of content per page
 
-      // Keep the voucher on a single A4 page, shrinking only if it overflows
-      const fit = Math.min(1, pageH / imgH);
-      pdf.addImage(imgData, "PNG", (pageW - pageW * fit) / 2, 0, pageW * fit, imgH * fit);
+      // Candidate break points: bottom of each block and each table row
+      const rootTop = root.getBoundingClientRect().top;
+      const bottoms = [...root.querySelectorAll("[data-block], tr")]
+        .map((el) => el.getBoundingClientRect().bottom - rootTop)
+        .sort((x, y) => x - y);
+      const totalH = root.getBoundingClientRect().height;
+
+      const slices = [];
+      let start = 0;
+      while (start < totalH - 1) {
+        let end = start + usableH;
+        if (end >= totalH) {
+          end = totalH;
+        } else {
+          const fit = bottoms.filter((b) => b > start + 40 && b <= end);
+          if (fit.length) end = fit[fit.length - 1];
+        }
+        slices.push([start, end]);
+        start = end;
+      }
+
+      const totalPages = slices.length;
+      slices.forEach(([y0, y1], i) => {
+        if (i > 0) pdf.addPage();
+        const sliceCanvas = document.createElement("canvas");
+        sliceCanvas.width = canvas.width;
+        sliceCanvas.height = Math.round((y1 - y0) * SCALE);
+        sliceCanvas
+          .getContext("2d")
+          .drawImage(canvas, 0, Math.round(y0 * SCALE), canvas.width, sliceCanvas.height, 0, 0, canvas.width, sliceCanvas.height);
+        pdf.addImage(
+          sliceCanvas.toDataURL("image/png"),
+          "PNG",
+          0,
+          i === 0 ? 0 : topMargin,
+          pageW,
+          (y1 - y0) * mmPerPx
+        );
+
+        if (i > 0) {
+          pdf.setFontSize(8);
+          pdf.setTextColor(26, 71, 49);
+          pdf.text(`Maka Grace Tours and Travel  |  Reservation Voucher #${v.voucherNumber}`, 14, 9);
+        }
+        pdf.setDrawColor(232, 197, 71);
+        pdf.setLineWidth(0.5);
+        pdf.line(14, pageH - 13, pageW - 14, pageH - 13);
+        pdf.setFontSize(8);
+        pdf.setTextColor(107, 107, 107);
+        pdf.text("Maka Grace Tours and Travel  |  Official Document  |  www.makagracetravel.co.ke  |  info@makagracetravel.co.ke", pageW / 2, pageH - 8, { align: "center" });
+        pdf.text(`Page ${i + 1} of ${totalPages}`, pageW - 14, pageH - 8, { align: "right" });
+      });
+
       pdf.save(`Reservation_Voucher_${v.voucherNumber}.pdf`);
       toast.success("PDF downloaded");
     } catch (error) {
@@ -393,7 +467,7 @@ export function ReservationVoucherManager({ Layout = React.Fragment }) {
         </Card>
 
         <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
-          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogContent className="sm:max-w-3xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>{editingId ? "Edit Reservation Voucher" : "Create Reservation Voucher"}</DialogTitle>
             </DialogHeader>
@@ -442,22 +516,27 @@ export function ReservationVoucherManager({ Layout = React.Fragment }) {
                   </Button>
                 </div>
                 {formData.destinations.map((d, i) => (
-                  <div key={i} className="grid grid-cols-[1fr_1fr_1fr_1fr_auto] gap-2 items-end">
-                    <Field label="Hotel *">
-                      <Input required value={d.hotel} onChange={(e) => updateRow("destinations", i, "hotel", e.target.value)} />
-                    </Field>
-                    <Field label="Hotel Name *">
-                      <Input required value={d.hotelName} onChange={(e) => updateRow("destinations", i, "hotelName", e.target.value)} />
-                    </Field>
-                    <Field label="Check-in *">
-                      <Input required type="date" value={d.checkIn} onChange={(e) => updateRow("destinations", i, "checkIn", e.target.value)} />
-                    </Field>
-                    <Field label="Check-out *">
-                      <Input required type="date" value={d.checkOut} onChange={(e) => updateRow("destinations", i, "checkOut", e.target.value)} />
-                    </Field>
-                    <Button type="button" variant="ghost" size="icon" disabled={formData.destinations.length === 1} onClick={() => removeRow("destinations", i)}>
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
+                  <div key={i} className="rounded-lg border p-4 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-medium text-muted-foreground">Destination {i + 1}</span>
+                      <Button type="button" variant="ghost" size="icon" className="h-8 w-8" disabled={formData.destinations.length === 1} onClick={() => removeRow("destinations", i)}>
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <Field label="Hotel *">
+                        <Input required value={d.hotel} onChange={(e) => updateRow("destinations", i, "hotel", e.target.value)} />
+                      </Field>
+                      <Field label="Hotel Name *">
+                        <Input required value={d.hotelName} onChange={(e) => updateRow("destinations", i, "hotelName", e.target.value)} />
+                      </Field>
+                      <Field label="Check-in *">
+                        <Input required type="date" value={d.checkIn} onChange={(e) => updateRow("destinations", i, "checkIn", e.target.value)} />
+                      </Field>
+                      <Field label="Check-out *">
+                        <Input required type="date" value={d.checkOut} onChange={(e) => updateRow("destinations", i, "checkOut", e.target.value)} />
+                      </Field>
+                    </div>
                   </div>
                 ))}
               </section>
@@ -470,29 +549,32 @@ export function ReservationVoucherManager({ Layout = React.Fragment }) {
                   </Button>
                 </div>
                 {formData.accommodations.map((a, i) => (
-                  <div key={i} className="grid grid-cols-6 gap-2 items-end border-b pb-3">
-                    <Field label="Hotel *">
-                      <Input required value={a.hotel} onChange={(e) => updateRow("accommodations", i, "hotel", e.target.value)} />
-                    </Field>
-                    <Field label="Room Type *">
-                      <Input required placeholder="double" value={a.roomType} onChange={(e) => updateRow("accommodations", i, "roomType", e.target.value)} />
-                    </Field>
-                    <Field label="Units *">
-                      <Input required type="number" min="1" value={a.units} onChange={(e) => updateRow("accommodations", i, "units", e.target.value)} />
-                    </Field>
-                    <Field label="Nights *">
-                      <Input required type="number" min="1" value={a.nights} onChange={(e) => updateRow("accommodations", i, "nights", e.target.value)} />
-                    </Field>
-                    <Field label="Food Plan">
-                      <Input placeholder="FB" value={a.foodPlan} onChange={(e) => updateRow("accommodations", i, "foodPlan", e.target.value)} />
-                    </Field>
-                    <div className="flex gap-2 items-end">
-                      <Field label="Meals?">
-                        <Input value={a.meals} onChange={(e) => updateRow("accommodations", i, "meals", e.target.value)} />
-                      </Field>
-                      <Button type="button" variant="ghost" size="icon" disabled={formData.accommodations.length === 1} onClick={() => removeRow("accommodations", i)}>
+                  <div key={i} className="rounded-lg border p-4 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-medium text-muted-foreground">Accommodation {i + 1}</span>
+                      <Button type="button" variant="ghost" size="icon" className="h-8 w-8" disabled={formData.accommodations.length === 1} onClick={() => removeRow("accommodations", i)}>
                         <Trash2 className="h-4 w-4" />
                       </Button>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <Field label="Hotel *">
+                        <Input required value={a.hotel} onChange={(e) => updateRow("accommodations", i, "hotel", e.target.value)} />
+                      </Field>
+                      <Field label="Room Type *">
+                        <Input required placeholder="e.g. Double" value={a.roomType} onChange={(e) => updateRow("accommodations", i, "roomType", e.target.value)} />
+                      </Field>
+                      <Field label="Units *">
+                        <Input required type="number" min="1" value={a.units} onChange={(e) => updateRow("accommodations", i, "units", e.target.value)} />
+                      </Field>
+                      <Field label="Nights *">
+                        <Input required type="number" min="1" value={a.nights} onChange={(e) => updateRow("accommodations", i, "nights", e.target.value)} />
+                      </Field>
+                      <Field label="Food Plan">
+                        <Input placeholder="e.g. FB" value={a.foodPlan} onChange={(e) => updateRow("accommodations", i, "foodPlan", e.target.value)} />
+                      </Field>
+                      <Field label="Meals">
+                        <Input value={a.meals} onChange={(e) => updateRow("accommodations", i, "meals", e.target.value)} />
+                      </Field>
                     </div>
                   </div>
                 ))}
@@ -527,7 +609,7 @@ export function ReservationVoucherManager({ Layout = React.Fragment }) {
 
 function Field({ label, children }) {
   return (
-    <div className="space-y-2 flex-1">
+    <div className="space-y-2 min-w-0">
       <Label>{label}</Label>
       {children}
     </div>
