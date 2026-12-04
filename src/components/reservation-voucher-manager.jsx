@@ -158,7 +158,7 @@ export function ReservationVoucherManager({ Layout = React.Fragment }) {
     const CREAM = "#F5F0E8";
     const INK = "#2D2D2D";
     const MUTED = "#6b6b6b";
-    const font = "font-family:'Quicksand',ui-sans-serif,system-ui,sans-serif;";
+    const font = "font-family:'Quicksand',Arial,Helvetica,sans-serif;";
 
     const th = `padding:10px 12px;background:${GREEN};color:#fff;text-align:left;font-size:12px;font-weight:700;letter-spacing:1px;`;
     const td = `padding:11px 12px;font-size:14px;border-bottom:1px solid #e8e2d6;color:${INK};`;
@@ -223,7 +223,7 @@ export function ReservationVoucherManager({ Layout = React.Fragment }) {
           <img src="/logo-maka.png" alt="Maka Grace Travel" style="height:120px;width:120px;object-fit:contain;" />
           <div style="flex:1;">
             <div style="font-size:26px;font-weight:700;color:${GREEN};line-height:1.15;">MAKA GRACE TOURS AND TRAVEL</div>
-            <div style="font-family:'Grand Hotel',cursive;font-size:22px;color:#a8861a;margin:2px 0 8px;">Travel with Grace | Discover the Extra Ordinary</div>
+            <div style="font-family:'Grand Hotel',Georgia,serif;font-size:22px;color:#a8861a;margin:2px 0 8px;">Travel with Grace | Discover the Extra Ordinary</div>
             <div style="font-size:13px;color:${MUTED};line-height:1.6;">Nairobi, Kenya<br/>+254 705 794 254 &nbsp;·&nbsp; info@makagracetravel.co.ke</div>
           </div>
         </div>
@@ -293,16 +293,23 @@ export function ReservationVoucherManager({ Layout = React.Fragment }) {
 
       const root = doc.getElementById("v-capture");
       const SCALE = 2;
-      const canvas = await html2canvas(root, { scale: SCALE, useCORS: true, logging: false });
+      // Draw onto a canvas owned by the iframe document so text is painted with the
+      // same web fonts it was laid out with (a canvas from the main page resolves
+      // font names against the app's fonts, which causes overlapping/missing spaces).
+      const target = doc.createElement("canvas");
+      target.width = Math.ceil(root.offsetWidth * SCALE);
+      target.height = Math.ceil(root.offsetHeight * SCALE);
+      const canvas = await html2canvas(root, { canvas: target, scale: SCALE, useCORS: true, logging: false });
 
       // Page geometry (CSS px, 794px wide = A4 width)
       const pdf = new jsPDF("p", "mm", "a4");
       const pageW = pdf.internal.pageSize.getWidth();
       const pageH = pdf.internal.pageSize.getHeight();
       const mmPerPx = pageW / 794;
-      const topMargin = 14; // mm reserved above content on every page
+      const topMargin = 14; // mm reserved above content on pages 2+ (running header)
       const bottomMargin = 16; // mm reserved for footer
-      const usableH = (pageH - topMargin - bottomMargin) / mmPerPx; // px of content per page
+      // px of content per page: page 1 starts at the top edge, later pages leave room for the running header
+      const usableH = (page) => (pageH - (page === 0 ? 0 : topMargin) - bottomMargin) / mmPerPx;
 
       // Candidate break points: bottom of each block and each table row
       const rootTop = root.getBoundingClientRect().top;
@@ -314,7 +321,7 @@ export function ReservationVoucherManager({ Layout = React.Fragment }) {
       const slices = [];
       let start = 0;
       while (start < totalH - 1) {
-        let end = start + usableH;
+        let end = start + usableH(slices.length);
         if (end >= totalH) {
           end = totalH;
         } else {
@@ -331,12 +338,13 @@ export function ReservationVoucherManager({ Layout = React.Fragment }) {
         const sliceCanvas = document.createElement("canvas");
         sliceCanvas.width = canvas.width;
         sliceCanvas.height = Math.round((y1 - y0) * SCALE);
-        sliceCanvas
-          .getContext("2d")
-          .drawImage(canvas, 0, Math.round(y0 * SCALE), canvas.width, sliceCanvas.height, 0, 0, canvas.width, sliceCanvas.height);
+        const ctx = sliceCanvas.getContext("2d");
+        ctx.fillStyle = "#fff"; // JPEG has no alpha: keep background white
+        ctx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height);
+        ctx.drawImage(canvas, 0, Math.round(y0 * SCALE), canvas.width, sliceCanvas.height, 0, 0, canvas.width, sliceCanvas.height);
         pdf.addImage(
-          sliceCanvas.toDataURL("image/png"),
-          "PNG",
+          sliceCanvas.toDataURL("image/jpeg", 0.92),
+          "JPEG",
           0,
           i === 0 ? 0 : topMargin,
           pageW,
