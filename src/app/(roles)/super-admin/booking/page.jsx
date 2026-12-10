@@ -293,7 +293,7 @@ export default function BookingsPage() {
                           </p>
                         </div>
                       </TableCell>
-                      <TableCell>{booking.travelDateFrom ? new Date(booking.travelDateFrom).toLocaleDateString() : "N/A"}</TableCell>
+                      <TableCell>{booking.travelDateFrom ? new Date(booking.travelDateFrom).toLocaleDateString() : (booking.travelMonth === "flexible" ? "Flexible" : booking.travelMonth || "N/A")}</TableCell>
                       <TableCell>
                         <div className="flex flex-col gap-2">
                           <Badge variant={getStatusColor(booking.status)}>{booking.status}</Badge>
@@ -355,6 +355,9 @@ export default function BookingsPage() {
                                           <div className="grid grid-cols-3"><dt className="text-muted-foreground font-medium">Package</dt><dd className="col-span-2 font-medium">{booking?.packageName || "Custom"}</dd></div>
                                           <div className="grid grid-cols-3"><dt className="text-muted-foreground font-medium">Destination</dt><dd className="col-span-2">{booking?.destination || "N/A"}</dd></div>
                                           <div className="grid grid-cols-3"><dt className="text-muted-foreground font-medium">Travel Date</dt><dd className="col-span-2">{booking?.travelDateFrom ? new Date(booking?.travelDateFrom).toLocaleDateString() : "N/A"}</dd></div>
+                                          {booking?.travelMonth && <div className="grid grid-cols-3"><dt className="text-muted-foreground font-medium">Travel Month</dt><dd className="col-span-2">{booking.travelMonth}</dd></div>}
+                                          {booking?.residency && <div className="grid grid-cols-3"><dt className="text-muted-foreground font-medium">Residency</dt><dd className="col-span-2 capitalize">{booking.residency}</dd></div>}
+                                          {booking?.estimateText && <div className="grid grid-cols-3"><dt className="text-muted-foreground font-medium">Estimate Shown</dt><dd className="col-span-2">{booking.estimateText}</dd></div>}
                                           <div className="grid grid-cols-3"><dt className="text-muted-foreground font-medium">Duration</dt><dd className="col-span-2">{booking?.duration || "N/A"}</dd></div>
                                           <div className="grid grid-cols-3"><dt className="text-muted-foreground font-medium">Guests</dt><dd className="col-span-2">{booking?.adults || 0} Adult(s), {booking?.children || 0} Child(ren)</dd></div>
                                           <div className="grid grid-cols-3"><dt className="text-muted-foreground font-medium">Special Req</dt><dd className="col-span-2 italic text-muted-foreground">{booking?.specialRequests || "None"}</dd></div>

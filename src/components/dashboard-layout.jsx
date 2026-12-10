@@ -22,6 +22,7 @@ import {
   Image as ImageIcon,
   Receipt,
   Ticket,
+  Inbox,
 } from "lucide-react"
 
 const sidebarItems = [
@@ -29,6 +30,7 @@ const sidebarItems = [
     { icon: Home, label: "Overview", href: "/super-admin/dashboard" },
     { icon: Package, label: "Packages", href: "/super-admin/packages" },
     { icon: Calendar, label: "Bookings", href: "/super-admin/booking" },
+    { icon: Inbox, label: "Quote Leads", href: "/super-admin/leads" },
     { icon: Ticket, label: "Booking Vouchers", href: "/super-admin/booking-voucher" },
     { icon: Ticket, label: "Reservation Vouchers", href: "/super-admin/reservation-voucher" },
     { icon: Receipt, label: "Invoices", href: "/super-admin/invoice" },

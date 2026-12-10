@@ -149,6 +149,18 @@ export const api = {
     }
   },
 
+  leads: {
+    getAll: async (params = {}) => {
+      const query = new URLSearchParams(params).toString();
+      const response = await fetch(`${API_BASE_URL}/leads?${query}`, { headers: getHeaders() });
+      return handleResponse(response);
+    },
+    delete: async (id) => {
+      const response = await fetch(`${API_BASE_URL}/leads/${id}`, { method: 'DELETE', headers: getHeaders() });
+      return handleResponse(response);
+    },
+  },
+
   bookings: {
     create: async (data) => {
       const response = await fetch(`${API_BASE_URL}/bookings`, {

@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { DashboardLayout } from "@/components/dashboard-layout"
+import { PackageExtrasEditor, extrasFromPackage, extrasToPayload } from "@/components/package-extras-editor"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -30,6 +31,7 @@ const [packageData, setPackageData] = useState({
   const [hotels, setHotels] = useState([{ name: "", price: "", priceKSH: "" }])
   const [itinerary, setItinerary] = useState([{ day: "", plan: "" }])
   const [pricing, setPricing] = useState([{ title: "", price: "", priceKSH: "" }])
+  const [extras, setExtras] = useState(() => extrasFromPackage())
   const [newInclusion, setNewInclusion] = useState("")
   const [newExclusion, setNewExclusion] = useState("")
   const [newHighlight, setNewHighlight] = useState("")
@@ -179,6 +181,7 @@ const [packageData, setPackageData] = useState({
         highlights: packageData.highlights,
         packageActivities: packageData.packageActivities,
         pricing: pricing.map(p => ({ title: p.title, price: Number(p.price), priceKSH: Number(p.priceKSH) })),
+        ...extrasToPayload(extras),
         accommodation: hotels.map(h => h.price ? `${h.name} ($${h.price} | KSH ${h.priceKSH || 0})` : h.name).join(', '),
         itinerary: itinerary.map((item, index) => ({
           dayNumber: index + 1,
@@ -791,6 +794,9 @@ const [packageData, setPackageData] = useState({
           </Card>
 
          
+
+          {/* Rate table, FAQ, best seller (website) */}
+          <PackageExtrasEditor value={extras} onChange={setExtras} />
 
           {/* Special Notes */}
           <Card>
